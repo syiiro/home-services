@@ -1,65 +1,51 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventory &amp; Fridge — Family Home Hub</title>
-    <style>
-        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 1.5rem; background: #f8fafc; color: #0f172a; }
-        .container { max-width: 820px; margin: 0 auto; }
-        nav, .filters { display: flex; gap: 0.65rem; margin-bottom: 1.15rem; flex-wrap: wrap; }
-        nav a, .filters a { text-decoration: none; padding: 0.45rem 0.85rem; border-radius: 8px; border: 1px solid #cbd5e1; color: #0f172a; background: #fff; font-weight: 600; font-size: 0.9rem; }
-        nav a.active, .filters a.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-        header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-        .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #e2e8f0; color: #0f172a; }
-        .badge-admin { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-        .badge-warn { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; }
-        label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; }
-        input, select { width: 100%; box-sizing: border-box; padding: 0.55rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; background: #fff; }
-        button { padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid #0f172a; background: #0f172a; color: #fff; font-weight: 600; cursor: pointer; }
-        button.secondary { background: #fff; color: #0f172a; }
-        button.danger { background: #991b1b; border-color: #991b1b; color: #fff; }
-        button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-        .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.85rem 0; border-top: 1px solid #e2e8f0; }
-        .row:first-child { border-top: 0; }
-        .field-error { color: #991b1b; font-size: 0.85rem; margin-top: 0.25rem; }
-        .alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
-        .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
-        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
-        .inline-form { display: inline-flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/theme.js}"></script>
 </head>
 <body>
-<div class="container">
-    <nav aria-label="Main navigation">
-        <a th:href="@{/chores}">Chores</a>
-        <a th:href="@{/maintenance}">Maintenance</a>
-        <a th:href="@{/inventory}" class="active" aria-current="page">Inventory</a>
-    </nav>
+<div class="page-shell">
+    <div class="topbar">
+        <a th:href="@{/chores}" class="brand">
+            <span class="brand-dot"></span>
+            Home Hub
+        </a>
+        <nav class="nav-pill" aria-label="Main navigation">
+            <a th:href="@{/chores}">Chores</a>
+            <a th:href="@{/maintenance}">Maintenance</a>
+            <a th:href="@{/inventory}" class="active" aria-current="page">Inventory</a>
+            <a th:if="${adminModeActive}" th:href="@{/users}">Accounts</a>
+        </nav>
+        <div class="topbar-actions">
+            <button type="button" class="secondary btn-sm" data-theme-toggle>Light Mode</button>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="secondary btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
 
-    <header>
+    <header class="page-header">
         <div>
-            <h1 style="margin: 0;">Inventory &amp; Fridge</h1>
-            <p style="margin: 0.25rem 0 0;">
-                Signed in as <strong th:text="${currentUser.displayName}">Member</strong>
+            <h1 class="page-title">Inventory &amp; Fridge</h1>
+            <p class="page-subtitle">
+                <span th:text="${currentUser.displayName}">Member</span>
                 <span class="badge" th:text="${currentUser.householdTitle.label}">Sibling</span>
                 <span th:if="${adminModeActive}" class="badge badge-admin">Admin Mode Active</span>
             </p>
         </div>
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" class="secondary">Sign Out</button>
-        </form>
     </header>
 
     <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-error" role="alert" th:text="${errorMessage}"></div>
 
     <section class="card" aria-label="Add Inventory Item">
-        <h2 style="margin-top: 0; font-size: 1.15rem;">Add Item</h2>
+        <h2 class="card-title">Add Item</h2>
         <form th:action="@{/inventory}" th:object="${inventoryForm}" method="post">
-            <div class="grid">
+            <div class="form-grid">
                 <div>
                     <label for="name">Item Name</label>
                     <input id="name" type="text" th:field="*{name}" placeholder="e.g., Fresh Milk" required>
@@ -88,8 +74,8 @@
                     <input id="expiryDate" type="date" th:field="*{expiryDate}">
                 </div>
             </div>
-            <div style="margin-top: 1rem;">
-                <button type="submit">Add Item</button>
+            <div style="margin-top:1rem;">
+                <button type="submit" class="btn-brand">Add Item</button>
             </div>
         </form>
     </section>
@@ -103,36 +89,39 @@
     </div>
 
     <section class="card" aria-label="Inventory List">
-        <h2 style="margin-top: 0; font-size: 1.15rem;">Stock List</h2>
-        <div th:if="${#lists.isEmpty(items)}" style="padding: 1rem 0; color: #475569;">
+        <h2 class="card-title">Stock List</h2>
+        <div th:if="${#lists.isEmpty(items)}" class="empty-state">
             No items in this zone yet.
         </div>
 
-        <div th:each="item : ${items}" class="row">
-            <div>
-                <strong th:text="${item.name}">Milk</strong>
-                <span class="badge" th:text="${item.storageZone.label}">Fridge</span>
-                <span th:if="${item.lowStock}" class="badge badge-warn">Low Stock</span>
-                <span th:if="${item.expiringSoon}" class="badge badge-warn">Expiring Soon</span>
-                <div style="font-size: 0.88rem; color: #475569; margin-top: 0.2rem;">
-                    <span>Qty: <strong th:text="${item.quantity}">1</strong>
+        <div th:each="item : ${items}" class="list-row">
+            <div class="row-main">
+                <div>
+                    <div class="row-title">
+                        <span th:text="${item.name}">Milk</span>
+                        <span class="badge" th:text="${item.storageZone.label}">Fridge</span>
+                        <span th:if="${item.lowStock}" class="badge badge-warn">Low Stock</span>
+                        <span th:if="${item.expiringSoon}" class="badge badge-warn">Expiring Soon</span>
+                    </div>
+                    <div class="row-meta">
+                        Qty: <strong th:text="${item.quantity}">1</strong>
                         <span th:if="${item.unit != null and !item.unit.isBlank()}" th:text="' ' + ${item.unit}"></span>
-                    </span>
-                    <span th:if="${item.expiryDate != null}"> · Expires: <strong th:text="${item.expiryDate}">2026-12-25</strong></span>
+                        <span th:if="${item.expiryDate != null}"> · Expires <strong th:text="${item.expiryDate}">2026-12-25</strong></span>
+                    </div>
                 </div>
             </div>
 
             <div class="inline-form">
                 <form th:action="@{/inventory/{id}/adjust(id=${item.id})}" method="post">
                     <input type="hidden" name="delta" value="-1">
-                    <button type="submit" class="secondary" aria-label="Decrease quantity by 1">-1</button>
+                    <button type="submit" class="secondary btn-sm" aria-label="Decrease quantity by 1">-1</button>
                 </form>
                 <form th:action="@{/inventory/{id}/adjust(id=${item.id})}" method="post">
                     <input type="hidden" name="delta" value="1">
-                    <button type="submit" class="secondary" aria-label="Increase quantity by 1">+1</button>
+                    <button type="submit" class="secondary btn-sm" aria-label="Increase quantity by 1">+1</button>
                 </form>
                 <form th:if="${adminModeActive}" th:action="@{/inventory/{id}/delete(id=${item.id})}" method="post">
-                    <button type="submit" class="danger">Delete</button>
+                    <button type="submit" class="danger btn-sm">Delete</button>
                 </form>
             </div>
         </div>

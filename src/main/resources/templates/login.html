@@ -1,42 +1,60 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In — Family Home Hub</title>
-    <style>
-        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 2rem; background: #f8fafc; color: #0f172a; }
-        .card { max-width: 400px; margin: 3rem auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; }
-        label { display: block; font-weight: 600; margin-top: 1rem; margin-bottom: 0.35rem; }
-        input { width: 100%; box-sizing: border-box; padding: 0.65rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
-        button { margin-top: 1.25rem; width: 100%; padding: 0.7rem; background: #0f172a; color: #fff; border: 0; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
-        button:focus-visible, input:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-        .alert { padding: 0.75rem 1rem; border-radius: 8px; margin-top: 1rem; font-size: 0.95rem; }
-        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
-        .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/theme.js}"></script>
 </head>
 <body>
-<main class="card">
-    <h1>Family Home Hub</h1>
-    <p>Sign in with your household account to view and update chores.</p>
+<div class="login-wrapper">
+    <div class="login-shell">
+        <section class="login-hero">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <span class="brand" style="color:#f9fafb;">
+                    <span class="brand-dot"></span>
+                    Family Home Hub
+                </span>
+                <button type="button" class="secondary btn-sm" data-theme-toggle>Light Mode</button>
+            </div>
+            <div>
+                <h1>Everything at home, in one place.</h1>
+                <p>Chores, home maintenance, fridge &amp; pantry stock — organized privately for your household.</p>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1.5rem;">
+                <span class="badge" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#f9fafb;">Chores</span>
+                <span class="badge" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#f9fafb;">Maintenance</span>
+                <span class="badge" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#f9fafb;">Fridge &amp; Pantry</span>
+            </div>
+        </section>
 
-    <div th:if="${param.error}" class="alert alert-error" role="alert">
-        Invalid username or password. Please try again.
+        <main class="login-card">
+            <h2>Sign in</h2>
+            <p style="margin:0 0 1.25rem; font-size:0.9rem; color:var(--text-muted);">
+                Use your household account credentials.
+            </p>
+
+            <div th:if="${param.error}" class="alert alert-error" role="alert">
+                Invalid username or password. Please try again.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-info" role="status">
+                You have been signed out safely.
+            </div>
+
+            <form th:action="@{/login}" method="post" style="display:flex; flex-direction:column; gap:0.9rem;">
+                <div>
+                    <label for="username">Username</label>
+                    <input id="username" name="username" type="text" autocomplete="username" placeholder="e.g., irsyad" required>
+                </div>
+                <div>
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" style="width:100%; margin-top:0.35rem; padding:0.72rem;">Sign In</button>
+            </form>
+        </main>
     </div>
-    <div th:if="${param.logout}" class="alert alert-info" role="status">
-        You have been signed out safely.
-    </div>
-
-    <form th:action="@{/login}" method="post">
-        <label for="username">Username</label>
-        <input id="username" name="username" type="text" autocomplete="username" required>
-
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-
-        <button type="submit">Sign In</button>
-    </form>
-</main>
+</div>
 </body>
 </html>
