@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Household Chores — Family Home Hub</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 1.5rem; background: #f8fafc; color: #0f172a; }
+        .container { max-width: 820px; margin: 0 auto; }
+        header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+        .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: #e2e8f0; color: #0f172a; }
+        .badge-admin { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; }
+        label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; }
+        input { width: 100%; box-sizing: border-box; padding: 0.55rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+        button { padding: 0.55rem 0.9rem; border-radius: 8px; border: 1px solid #0f172a; background: #0f172a; color: #fff; font-weight: 600; cursor: pointer; }
+        button.secondary { background: #fff; color: #0f172a; }
+        button.danger { background: #991b1b; border-color: #991b1b; color: #fff; }
+        button:focus-visible, input:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+        .chore-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.85rem 0; border-top: 1px solid #e2e8f0; }
+        .chore-row:first-child { border-top: 0; }
+        .done-text { text-decoration: line-through; color: #64748b; }
+        .field-error { color: #991b1b; font-size: 0.85rem; margin-top: 0.25rem; }
+        .alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+        .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .inline-form { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1 style="margin: 0;">Household Chores</h1>
+            <p style="margin: 0.25rem 0 0;">
+                Signed in as <strong th:text="${currentUser.displayName}">Member</strong>
+                <span class="badge" th:text="${currentUser.householdTitle.label}">Sibling</span>
+                <span th:if="${adminModeActive}" class="badge badge-admin">Admin Mode Active</span>
+            </p>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="secondary">Sign Out</button>
+        </form>
+    </header>
+
+    <!-- Success / Error Feedback States -->
+    <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" role="alert" th:text="${errorMessage}"></div>
+
+    <!-- Step-Up Admin Mode Controls (Only shown for admin-eligible family members) -->
+    <section th:if="${currentUser.adminEligible}" class="card" aria-label="Admin Mode Controls">
+        <div th:if="${!adminModeActive}">
+            <strong>Standard Family View (Accidental Delete Protection On)</strong>
+            <p style="margin: 0.35rem 0 0.75rem; font-size: 0.92rem; color: #475569;">
+                Enter your password to temporarily unlock Admin Mode for destructive actions.
+            </p>
+            <form th:action="@{/step-up/unlock}" method="post" class="inline-form">
+                <label for="stepUpPassword" class="chore-row" style="border:0;padding:0;">Confirm Password</label>
+                <input id="stepUpPassword" name="password" type="password" autocomplete="current-password" required style="width: 220px;">
+                <button type="submit" class="secondary">Unlock Admin Mode</button>
+            </form>
+        </div>
+        <div th:if="${adminModeActive}" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+            <div>
+                <strong>Admin Mode Unlocked</strong>
+                <p style="margin: 0.25rem 0 0; font-size: 0.92rem; color: #475569;">
+                    You can now delete chores. Lock it when finished so accidental clicks stay safe.
+                </p>
+            </div>
+            <form th:action="@{/step-up/lock}" method="post">
+                <button type="submit" class="secondary">Exit Admin Mode</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Add Chore Form -->
+    <section class="card" aria-label="Add a Chore">
+        <h2 style="margin-top: 0; font-size: 1.15rem;">Add New Chore</h2>
+        <form th:action="@{/chores}" th:object="${choreForm}" method="post">
+            <div class="grid">
+                <div>
+                    <label for="title">Chore Task</label>
+                    <input id="title" type="text" th:field="*{title}" placeholder="e.g., Wipe kitchen counters" required>
+                    <div th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="field-error"></div>
+                </div>
+                <div>
+                    <label for="assigneeLabel">Assigned To</label>
+                    <input id="assigneeLabel" type="text" th:field="*{assigneeLabel}" placeholder="e.g., Mother, Father, Irsyad" required>
+                    <div th:if="${#fields.hasErrors('assigneeLabel')}" th:errors="*{assigneeLabel}" class="field-error"></div>
+                </div>
+                <div>
+                    <label for="dueDate">Due Date (Optional)</label>
+                    <input id="dueDate" type="date" th:field="*{dueDate}">
+                    <div th:if="${#fields.hasErrors('dueDate')}" th:errors="*{dueDate}" class="field-error"></div>
+                </div>
+            </div>
+            <div style="margin-top: 1rem;">
+                <button type="submit">Add Chore</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Chore List + Empty State -->
+    <section class="card" aria-label="Chore List">
+        <h2 style="margin-top: 0; font-size: 1.15rem;">Chore List</h2>
+
+        <div th:if="${#lists.isEmpty(chores)}" style="padding: 1rem 0; color: #475569;">
+            No chores yet. Add the first household task above.
+        </div>
+
+        <div th:each="chore : ${chores}" class="chore-row">
+            <div>
+                <span th:class="${chore.status.name() == 'DONE'} ? 'done-text' : ''"
+                      style="font-weight: 600;" th:text="${chore.title}">Chore</span>
+                <div style="font-size: 0.88rem; color: #475569; margin-top: 0.2rem;">
+                    <span>Assigned: <strong th:text="${chore.assigneeLabel}">Assignee</strong></span>
+                    <span th:if="${chore.dueDate != null}"> · Due: <span th:text="${chore.dueDate}">2026-12-20</span></span>
+                    <span> · Status: <strong th:text="${chore.status}">TODO</strong></span>
+                </div>
+            </div>
+
+            <div class="inline-form">
+                <form th:action="@{/chores/{id}/toggle(id=${chore.id})}" method="post">
+                    <button type="submit" class="secondary"
+                            th:text="${chore.status.name() == 'TODO'} ? 'Mark Done' : 'Reopen'">Toggle</button>
+                </form>
+
+                <form th:if="${adminModeActive}" th:action="@{/chores/{id}/delete(id=${chore.id})}" method="post">
+                    <button type="submit" class="danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

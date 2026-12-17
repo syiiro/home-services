@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — Family Home Hub</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 2rem; background: #f8fafc; color: #0f172a; }
+        .card { max-width: 400px; margin: 3rem auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; }
+        label { display: block; font-weight: 600; margin-top: 1rem; margin-bottom: 0.35rem; }
+        input { width: 100%; box-sizing: border-box; padding: 0.65rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+        button { margin-top: 1.25rem; width: 100%; padding: 0.7rem; background: #0f172a; color: #fff; border: 0; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+        button:focus-visible, input:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+        .alert { padding: 0.75rem 1rem; border-radius: 8px; margin-top: 1rem; font-size: 0.95rem; }
+        .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    </style>
+</head>
+<body>
+<main class="card">
+    <h1>Family Home Hub</h1>
+    <p>Sign in with your household account to view and update chores.</p>
+
+    <div th:if="${param.error}" class="alert alert-error" role="alert">
+        Invalid username or password. Please try again.
+    </div>
+    <div th:if="${param.logout}" class="alert alert-info" role="status">
+        You have been signed out safely.
+    </div>
+
+    <form th:action="@{/login}" method="post">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <button type="submit">Sign In</button>
+    </form>
+</main>
+</body>
+</html>
