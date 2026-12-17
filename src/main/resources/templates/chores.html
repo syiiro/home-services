@@ -26,10 +26,19 @@
         .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
         .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
         .inline-form { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        nav { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+        nav a { text-decoration: none; padding: 0.45rem 0.85rem; border-radius: 8px; border: 1px solid #cbd5e1; color: #0f172a; background: #fff; font-weight: 600; font-size: 0.92rem; }
+        nav a.active { background: #0f172a; color: #fff; border-color: #0f172a; }
     </style>
 </head>
 <body>
 <div class="container">
+    <nav aria-label="Main navigation">
+    <a th:href="@{/chores}" class="active" aria-current="page">Chores</a>
+    <a th:href="@{/maintenance}">Maintenance</a>
+    <a th:href="@{/inventory}">Inventory</a>
+    <a th:if="${adminModeActive}" th:href="@{/users}">Family Accounts</a>
+    </nav>
     <header>
         <div>
             <h1 style="margin: 0;">Household Chores</h1>

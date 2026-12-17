@@ -39,6 +39,8 @@ public class FamilyUserDetails implements UserDetails {
         return List.of(new SimpleGrantedAuthority("ROLE_MEMBER"));
     }
 
+    public String getPasswordHash() { return passwordHash; }
+
     @Override
     public String getPassword() { return passwordHash; }
 
