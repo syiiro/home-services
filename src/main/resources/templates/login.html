@@ -1,60 +1,33 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In — Family Home Hub</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-    <script th:src="@{/js/theme.js}"></script>
-</head>
+<html xmlns:th="http://www.thymeleaf.org" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Sign In')}"></head>
 <body>
-<div class="login-wrapper">
-    <div class="login-shell">
-        <section class="login-hero">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-                <span class="brand" style="color:#f9fafb;">
-                    <span class="brand-dot"></span>
-                    Family Home Hub
-                </span>
-                <button type="button" class="secondary btn-sm" data-theme-toggle>Light Mode</button>
-            </div>
-            <div>
-                <h1>Everything at home, in one place.</h1>
-                <p>Chores, home maintenance, fridge &amp; pantry stock — organized privately for your household.</p>
-            </div>
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1.5rem;">
-                <span class="badge" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#f9fafb;">Chores</span>
-                <span class="badge" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#f9fafb;">Maintenance</span>
-                <span class="badge" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#f9fafb;">Fridge &amp; Pantry</span>
-            </div>
-        </section>
+<header th:replace="~{fragments/layout :: topbar('login')}"></header>
+<main id="mainContent" class="container">
+    <section class="card" style="max-width:440px;margin:32px auto;">
+        <h1>Sign in</h1>
+        <p class="muted">Use your household account configured in <code>.env</code>.</p>
 
-        <main class="login-card">
-            <h2>Sign in</h2>
-            <p style="margin:0 0 1.25rem; font-size:0.9rem; color:var(--text-muted);">
-                Use your household account credentials.
-            </p>
+        <div th:if="${param.error}" class="alert alert-error" role="alert">
+            Invalid username or password.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-ok" role="status">
+            Signed out cleanly.
+        </div>
 
-            <div th:if="${param.error}" class="alert alert-error" role="alert">
-                Invalid username or password. Please try again.
+        <form th:action="@{/login}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" autocomplete="username" required>
             </div>
-            <div th:if="${param.logout}" class="alert alert-info" role="status">
-                You have been signed out safely.
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
             </div>
-
-            <form th:action="@{/login}" method="post" style="display:flex; flex-direction:column; gap:0.9rem;">
-                <div>
-                    <label for="username">Username</label>
-                    <input id="username" name="username" type="text" autocomplete="username" placeholder="e.g., irsyad" required>
-                </div>
-                <div>
-                    <label for="password">Password</label>
-                    <input id="password" name="password" type="password" autocomplete="current-password" required>
-                </div>
-                <button type="submit" style="width:100%; margin-top:0.35rem; padding:0.72rem;">Sign In</button>
-            </form>
-        </main>
-    </div>
-</div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Sign in</button>
+        </form>
+    </section>
+</main>
 </body>
 </html>

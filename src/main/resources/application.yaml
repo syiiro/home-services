@@ -1,0 +1,35 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+
+spring:
+  config:
+    import: optional:file:./.env[.properties]
+  application:
+    name: Family Home Hub
+  datasource:
+    url: jdbc:sqlite:./data/homeservice.db
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1
+      connection-test-query: SELECT 1
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.SQLiteDialect
+
+app:
+  seed:
+    admin-user: ${SEED_ADMIN_USER:admin}
+    admin-pass: ${SEED_ADMIN_PASS:}
+    member1-user: ${SEED_MEMBER1_USER:member1}
+    member1-pass: ${SEED_MEMBER1_PASS:}
+    member2-user: ${SEED_MEMBER2_USER:member2}
+    member2-pass: ${SEED_MEMBER2_PASS:}

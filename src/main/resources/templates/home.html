@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar('home')}"></header>
+<main id="mainContent" class="container">
+    <section class="card">
+        <h1>Today’s Verdict</h1>
+        <p class="muted">Signed in as <strong th:text="${username}">member</strong>. Milestone 0 spine is live.</p>
+        <div class="grid-verdict">
+            <div class="card" style="margin:0;">
+                <div class="muted">SQLite WAL</div>
+                <div><span class="pill-status">Ready</span></div>
+            </div>
+            <div class="card" style="margin:0;">
+                <div class="muted">Fridge Loop (M1)</div>
+                <div class="muted">Queued next</div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

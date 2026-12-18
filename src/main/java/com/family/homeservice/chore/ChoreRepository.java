@@ -1,8 +1,0 @@
-package com.family.homeservice.chore;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-import java.util.List;
-
-public interface ChoreRepository extends JpaRepository<Chore, Long> {
-    List<Chore> findAllByOrderByStatusAscDueDateAscIdDesc();
-}

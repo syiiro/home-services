@@ -1,25 +1,38 @@
 (function () {
-    const STORAGE_KEY = 'home-hub-theme';
-    const saved = localStorage.getItem(STORAGE_KEY) || 'dark';
-    document.documentElement.setAttribute('data-theme', saved);
+    const STORAGE_KEY = "homehub_theme";
+    const root = document.documentElement;
 
-    function updateButtonLabel(theme) {
-        document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
-            btn.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
-            btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-        });
+    function applyTheme(theme) {
+        const next = theme === "light" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try {
+            localStorage.setItem(STORAGE_KEY, next);
+        } catch (_) {
+            // Ignore storage restrictions in private browsing
+        }
+        const btn = document.getElementById("themeToggleBtn");
+        if (btn) {
+            const isDark = next === "dark";
+            btn.setAttribute("aria-pressed", String(!isDark));
+            btn.textContent = isDark ? "Light mode" : "Dark mode";
+        }
     }
 
-    window.addEventListener('DOMContentLoaded', function () {
-        updateButtonLabel(document.documentElement.getAttribute('data-theme') || 'dark');
-        document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const current = document.documentElement.getAttribute('data-theme') || 'dark';
-                const next = current === 'dark' ? 'light' : 'dark';
-                document.documentElement.setAttribute('data-theme', next);
-                localStorage.setItem(STORAGE_KEY, next);
-                updateButtonLabel(next);
+    document.addEventListener("DOMContentLoaded", function () {
+        let saved = "dark";
+        try {
+            saved = localStorage.getItem(STORAGE_KEY) || "dark";
+        } catch (_) {
+            saved = "dark";
+        }
+        applyTheme(saved);
+
+        const btn = document.getElementById("themeToggleBtn");
+        if (btn) {
+            btn.addEventListener("click", function () {
+                const current = root.getAttribute("data-theme") || "dark";
+                applyTheme(current === "dark" ? "light" : "dark");
             });
-        });
+        }
     });
 })();

@@ -1,11 +1,12 @@
-package com.family.homeservice;
+package my.homehub;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class HomeServiceApplication {
+public class HomeHubApplication {
+
     public static void main(String[] args) {
-        SpringApplication.run(HomeServiceApplication.class, args);
+        SpringApplication.run(HomeHubApplication.class, args);
     }
 }
